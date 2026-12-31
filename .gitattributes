@@ -1,0 +1,9 @@
+*.bytes binary
+*.cs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.html text eol=lf
+*.meta text eol=lf

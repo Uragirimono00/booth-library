@@ -1,0 +1,8 @@
+﻿Bundled archive engine: 7-Zip 26.01 (Windows x64), unmodified 7z.exe and 7z.dll, stored as .bytes for Unity package export.
+At runtime they are copied to local app data under BoothLibrary/ArchiveTools/26.01/win-x64.
+Copyright (C) 1999-2026 Igor Pavlov.
+Licensed under GNU LGPL, with the unRAR restriction and BSD components described in License.txt.
+Upstream and corresponding source: https://www.7-zip.org/
+Exact release source: https://www.7-zip.org/a/7z2601-src.7z
+Invoked as a separate process, not loaded into Unity.
+Keep ArchiveTools with the Editor folder when distributing this tool.
