@@ -10,6 +10,12 @@ BOOTH에서 구매한 상품을 썸네일과 제작자 이름으로 찾고, Unit
 
 [한국어 가이드](package/README.ko.md) · [日本語](package/README.ja.md) · [English](package/README.en.md)
 
+## 화면 미리보기
+
+![일본어 UI에서 옷 카테고리를 선택한 Booth Library 카드 화면](docs/images/clothing-ja.png)
+
+일본어 UI · 옷 카테고리 · 카드 보기. 표시된 상품은 사용 예시이며 상품 에셋은 배포 파일에 포함되지 않습니다.
+
 ### VCC로 설치 — 권장
 
 1. 위의 **VCC에 추가**를 누르고 브라우저의 VCC 열기를 허용합니다.
