@@ -233,7 +233,7 @@ namespace Uragirimono.BoothLibrary
             if (_cts != null) _cts.Cancel();
         }
 
-        /// <summary>브라우저 창을 띄워 로그인을 기다린 뒤 구매 목록을 읽는다.</summary>
+        /// <summary>구매 목록을 읽는다. 로그인이 필요할 때만 브라우저 창을 띄워 로그인을 기다린다.</summary>
         public static void Sync() { Sync(false); }
 
         public static void Sync(bool headless)
@@ -266,21 +266,21 @@ namespace Uragirimono.BoothLibrary
                 try { syncLease = new FileStream(Path.Combine(Dir, "purchases-sync.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
                 catch (IOException) { throw new IOException(L.T("다른 Unity 프로젝트에서 구매 목록을 동기화 중입니다.")); }
                 _data = null;
-                Notify("브라우저 여는 중…");
-                browser = await BoothBrowser.Launch(LibraryUrl, headless, null, ct);
-                if (headless)
+                // 로그인이 남아 있으면 창 없이 읽고, 로그인이 필요할 때만 창을 띄운다.
+                var selected = BoothBrowser.Selected;
+                bool background = headless || (selected != null && Directory.Exists(selected.ProfileDir));
+                Notify(background ? "구매 목록 여는 중…" : "브라우저 여는 중…");
+                browser = await BoothBrowser.Launch(LibraryUrl, background, null, ct);
+                if (background && !await BoothDownloads.WaitForDownloadSession(browser, ct))
                 {
-                    var until = DateTime.UtcNow.AddSeconds(35);
-                    while (DateTime.UtcNow < until)
-                    {
-                        ct.ThrowIfCancellationRequested();
-                        var href = await browser.Eval("location.href") ?? "";
-                        if (href.Contains("sign_in") || href.Contains("pixiv.net")) throw new IOException(L.T("로그인이 필요합니다. 구매 목록 불러오기에서 로그인해 주세요."));
-                        if (href.StartsWith(LibraryUrl) && await browser.Eval("document.readyState") == "complete") break;
-                        await Task.Delay(400, ct);
-                    }
+                    if (headless) throw new IOException(L.T("로그인이 필요합니다. 구매 목록 불러오기에서 로그인해 주세요."));
+                    await browser.Close(); browser = null;
+                    ct.ThrowIfCancellationRequested();
+                    Notify("브라우저 여는 중…");
+                    browser = await BoothBrowser.Launch(LibraryUrl, false, null, ct);
+                    background = false;
                 }
-                else await WaitForLogin(browser, ct);
+                if (!background) await WaitForLogin(browser, ct);
                 var found = await ReadAll(browser, ct, n => Notify("구매 목록 읽는 중… {0}개", n));
                 await browser.Close();
                 browser = null;

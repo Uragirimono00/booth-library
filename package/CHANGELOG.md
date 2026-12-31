@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Read the purchase library in a headless background browser while signed in.
+- Open a visible browser for purchase sync only on first use or when sign-in is required.
+
 ## 0.1.1
 
 - Download owned files in a headless background browser while signed in.

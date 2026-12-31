@@ -192,6 +192,7 @@ Booth 상품 주소가 아님	BOOTH商品URLではありません	Not a Booth it
 '{0}' 등록을 지울까요?\n폴더와 파일은 그대로 남습니다.	「{0}」を一覧から削除しますか？\nフォルダーとファイルは残ります。	Remove '{0}' from the list?\nFolders and files will be kept.
 외 {0}	他{0}件	+{0} more
 브라우저 여는 중…	ブラウザーを起動中…	Opening browser…
+구매 목록 여는 중…	購入一覧を開いています…	Opening purchase library…
 구매 목록 읽는 중… {0}개	購入一覧を読込中… {0}件	Reading purchases… {0} items
 상품 정보 받는 중… {0} / {1}	商品情報を取得中… {0} / {1}	Fetching item details… {0} / {1}
 브라우저 창에서 Booth 에 로그인해 주세요	ブラウザーでBOOTHにログインしてください	Sign in to Booth in the browser window

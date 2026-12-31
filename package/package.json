@@ -1,7 +1,7 @@
 {
   "name": "io.github.uragirimono00.booth-library",
   "displayName": "Booth Library",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "unity": "2022.3",
   "description": "Booth purchase library, asset organization, version tracking and package importing for the Unity Editor.",
   "author": {
@@ -15,7 +15,7 @@
   "vpmDependencies": {
     "com.vrchat.core.vpm-resolver": ">=0.1.29"
   },
-  "url": "https://github.com/Uragirimono00/booth-library/releases/download/v0.1.1/io.github.uragirimono00.booth-library-0.1.1.zip",
+  "url": "https://github.com/Uragirimono00/booth-library/releases/download/v0.1.2/io.github.uragirimono00.booth-library-0.1.2.zip",
   "repo": "https://github.com/Uragirimono00/booth-library/releases/latest/download/index.json",
   "changelogUrl": "https://github.com/Uragirimono00/booth-library/blob/main/package/CHANGELOG.md",
   "legacyFolders": {

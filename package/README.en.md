@@ -46,6 +46,6 @@ Package id: `io.github.uragirimono00.booth-library`. VCC migration preserves cat
 
 Extracted packages are reused from the shared cache. Browser-profile operations and purchase synchronization are protected against concurrent use by multiple projects.
 
-## Background downloads
+## Background sync and downloads
 
-Downloads use a headless browser while the saved sign-in is valid. A visible browser opens only when interactive sign-in is required. Completion quietly updates the matching detail window if it is still open; closed windows stay closed and focus is preserved. Package selection and Unity import confirmation remain manual.
+Purchase sync and downloads use a headless browser while the saved sign-in is valid. A visible browser opens only when interactive sign-in is required. Completion quietly updates the matching detail window if it is still open; closed windows stay closed and focus is preserved. Package selection and Unity import confirmation remain manual.
