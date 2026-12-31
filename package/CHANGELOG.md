@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- Fetch purchases reads only newly bought items after the first run.
+- Reading the whole list again stays available in the gear menu, the version window and the daily check.
+
 ## 0.1.3
 
 - Close the version window and confirm in the library window after a version is registered.

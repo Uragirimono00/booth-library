@@ -118,7 +118,7 @@ v{0} 감지 · 미등록	v{0} 検出 · 未登録	v{0} detected · not registere
 도구	ツール	Tools
 소품·월드	小物・ワールド	Props & worlds
 기타	その他	Other
-Booth 구매 목록 불러오기	BOOTH購入一覧を取得	Fetch Booth purchases
+구매 목록 전체 다시 읽기	購入一覧をすべて再取得	Fetch all purchases again
 구매 목록 불러오기	購入一覧を取得	Fetch purchases
 구매 목록	購入一覧	Purchases
 구매 목록에서	購入一覧から	From purchases
@@ -196,6 +196,7 @@ Booth 상품 주소가 아님	BOOTH商品URLではありません	Not a Booth it
 구매 목록에서 상품을 찾지 못했습니다	購入一覧から商品を取得できませんでした	No items found in the purchase list
 폴더 연결 중…	フォルダーをリンク中…	Linking folders…
 구매 {0}개 · 폴더 {1}개 자동 연결 · 확인 필요 {2}개	購入{0}件 · {1}フォルダーを自動リンク · 要確認{2}件	{0} purchases · {1} folders linked · {2} to review
+새 상품 {0}개 · 폴더 {1}개 자동 연결 · 확인 필요 {2}개	新規{0}件 · {1}フォルダーを自動リンク · 要確認{2}件	{0} new · {1} folders linked · {2} to review
 실패: 	失敗: 	Failed: 
 실패: {0}	失敗: {0}	Failed: {0}
 브라우저 창이 닫혀서 멈춤	ブラウザーが閉じたため停止	Stopped because the browser closed

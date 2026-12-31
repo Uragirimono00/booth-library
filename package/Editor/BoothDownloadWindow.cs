@@ -142,7 +142,7 @@ namespace Uragirimono.BoothLibrary
                 if (item == null || item.downloads == null || item.downloads.Count == 0)
                 {
                     GUILayout.Label(L.T("판매 파일 목록 없음"), EditorStyles.wordWrappedLabel);
-                    if (GUILayout.Button(L.T("구매 목록 불러오기"))) BoothPurchases.Sync();
+                    if (GUILayout.Button(L.T("구매 목록 불러오기"))) BoothPurchases.SyncAll();
                 }
                 else foreach (var file in item.downloads.OrderBy(f => BoothVersions.PackageFamily(f.name)).ThenByDescending(f => BoothVersions.VersionOf(f.name), Comparer<string>.Create(BoothVersions.Compare)))
                     using (new GUILayout.HorizontalScope(EditorStyles.helpBox))

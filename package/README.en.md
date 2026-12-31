@@ -14,7 +14,7 @@ Future successful imports record package name, version, and time when the produc
 
 Fetching purchases compares file names, download IDs, and explicitly supplied modification timestamps against the previous snapshot. The first snapshot is a baseline. Later differences show Seller files changed. A higher version of the same package family shows New version; other avatar variants and PSD versions are not mixed.
 
-Automatic checks run once daily while the library is open in Unity and can be disabled in settings. Fetch purchases checks immediately. No checks run while Unity is closed. Content replaced under the same file name and ID may not be detectable.
+Automatic checks run once daily while the library is open in Unity and can be disabled in settings. Fetch all purchases again in the gear menu checks immediately. After the first run, Fetch purchases reads only newly bought items. No checks run while Unity is closed. Content replaced under the same file name and ID may not be detectable.
 
 Project registration and import records are stored under the project's `BoothLibrary/`. Purchases and the dedicated browser profile live in local application data under `BoothLibrary/`. Registration is backed up under the project's `BoothLibrary/backups/` before automatic linking.
 

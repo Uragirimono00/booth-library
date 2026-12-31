@@ -342,8 +342,8 @@ namespace Uragirimono.BoothLibrary
             m.AddItem(new GUIContent(L.T("패키지 임포트 뒤 등록 창 띄우기")), d.askOnImport, () => { d.askOnImport = !d.askOnImport; BoothLibraryDB.Save(); });
             m.AddItem(new GUIContent(L.T("프로젝트 창·인스펙터에 표시")), d.projectOverlay, () => { d.projectOverlay = !d.projectOverlay; BoothLibraryDB.Save(); });
             m.AddSeparator("");
-            if (BoothPurchases.Busy) m.AddDisabledItem(new GUIContent(L.T("Booth 구매 목록 불러오기")));
-            else m.AddItem(new GUIContent(L.T("Booth 구매 목록 불러오기")), false, BoothPurchases.Sync);
+            if (BoothPurchases.Busy) m.AddDisabledItem(new GUIContent(L.T("구매 목록 전체 다시 읽기")));
+            else m.AddItem(new GUIContent(L.T("구매 목록 전체 다시 읽기")), false, BoothPurchases.SyncAll);
             if (BoothPurchases.Busy) m.AddDisabledItem(new GUIContent(L.T("구매 상품 자동 분류·폴더 연결")));
             else m.AddItem(new GUIContent(L.T("구매 상품 자동 분류·폴더 연결")), false, () =>
             {

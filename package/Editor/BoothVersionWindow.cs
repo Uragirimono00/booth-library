@@ -139,7 +139,7 @@ namespace Uragirimono.BoothLibrary
             using (new GUILayout.HorizontalScope())
             {
                 if (GUILayout.Button(L.T("다운로드·임포트"))) BoothDownloadWindow.Open(entry);
-                if (GUILayout.Button(L.T("구매 목록 불러오기"))) BoothPurchases.Sync();
+                if (GUILayout.Button(L.T("업데이트 확인"))) BoothPurchases.SyncAll();
                 if (GUILayout.Button(L.T("Booth 페이지")) && !string.IsNullOrEmpty(entry.boothUrl)) Application.OpenURL(entry.boothUrl);
             }
             GUILayout.Space(10);

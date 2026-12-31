@@ -62,6 +62,7 @@ Extract the VPM ZIP and add the folder that contains `package.json` to **User Pa
 - Finds version evidence in existing folders and records the installed version. Changed sales files and outdated versions are flagged; whether to update is up to you.
 - Picks the `.unitypackage` for your avatar out of ZIP, RAR and 7z archives and imports it. Password-protected archives are not supported.
 - While you stay signed in, purchase sync and downloads run in the background without a browser window. A window opens only when you need to sign in.
+- After the first run, purchase sync reads only newly bought items, so it finishes in a few seconds.
 - Korean, Japanese and English. The Tools menu entry is always **Booth Library**.
 
 ## Multiple projects and storage

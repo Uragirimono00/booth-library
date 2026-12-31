@@ -50,6 +50,7 @@ namespace Uragirimono.BoothLibrary
         class FileData
         {
             public string fetchedAt;
+            public string fullFetchedAt;
             public List<Item> items = new List<Item>();
         }
 
@@ -102,13 +103,13 @@ namespace Uragirimono.BoothLibrary
         {
             if (Busy || BoothDownloads.Busy || !DailyChecks || Items.Count == 0) return;
             DateTime last;
-            if (DateTime.TryParse(FetchedAt, out last) && (DateTime.Now - last).TotalHours < 24) return;
+            if (DateTime.TryParse(FullFetchedAt, out last) && (DateTime.Now - last).TotalHours < 24) return;
             string attempt = EditorPrefs.GetString("BoothLibrary.lastAutoCheckUtc", "");
             if (DateTime.TryParse(attempt, null, System.Globalization.DateTimeStyles.RoundtripKind, out last) && (DateTime.UtcNow - last.ToUniversalTime()).TotalHours < 24) return;
             var browser = BoothBrowser.Selected;
             if (browser == null || !Directory.Exists(browser.ProfileDir)) return;
             EditorPrefs.SetString("BoothLibrary.lastAutoCheckUtc", DateTime.UtcNow.ToString("o"));
-            Sync(true);
+            Sync(true, true);
         }
 
         // 에디터가 비활성 상태여도 비동기 작업을 에디터 스레드에서 이어 간다.
@@ -201,6 +202,9 @@ namespace Uragirimono.BoothLibrary
 
         public static string FetchedAt { get { return Data.fetchedAt ?? ""; } }
 
+        // 목록 전체를 마지막으로 읽은 때. 판매 파일이 바뀌었는지는 전체를 읽어야 알 수 있다.
+        static string FullFetchedAt { get { return string.IsNullOrEmpty(Data.fullFetchedAt) ? FetchedAt : Data.fullFetchedAt; } }
+
         public static Item Find(string itemId)
         {
             if (string.IsNullOrEmpty(itemId)) return null;
@@ -233,14 +237,17 @@ namespace Uragirimono.BoothLibrary
             if (_cts != null) _cts.Cancel();
         }
 
-        /// <summary>구매 목록을 읽는다. 로그인이 필요할 때만 브라우저 창을 띄워 로그인을 기다린다.</summary>
-        public static void Sync() { Sync(false); }
+        /// <summary>새로 산 상품만 읽는다. 로그인이 필요할 때만 브라우저 창을 띄워 로그인을 기다린다.</summary>
+        public static void Sync() { Sync(false, false); }
 
-        public static void Sync(bool headless)
+        /// <summary>구매 목록을 처음부터 끝까지 다시 읽어 판매 파일이 바뀌었는지도 확인한다.</summary>
+        public static void SyncAll() { Sync(false, true); }
+
+        public static void Sync(bool headless, bool all)
         {
             var previous = SynchronizationContext.Current;
             SynchronizationContext.SetSynchronizationContext(Context);
-            try { SyncCore(headless); }
+            try { SyncCore(headless, all); }
             finally { SynchronizationContext.SetSynchronizationContext(previous); }
         }
 
@@ -252,7 +259,7 @@ namespace Uragirimono.BoothLibrary
             finally { SynchronizationContext.SetSynchronizationContext(previous); }
         }
 
-        static async void SyncCore(bool headless)
+        static async void SyncCore(bool headless, bool all)
         {
             if (Busy || BoothDownloads.Busy) return;
             Busy = true;
@@ -281,7 +288,8 @@ namespace Uragirimono.BoothLibrary
                     background = false;
                 }
                 if (!background) await WaitForLogin(browser, ct);
-                var found = await ReadAll(browser, ct, n => Notify("구매 목록 읽는 중… {0}개", n));
+                bool newOnly = !all && Items.Count > 0;
+                var found = await ReadAll(browser, ct, n => Notify("구매 목록 읽는 중… {0}개", n), newOnly);
                 await browser.Close();
                 browser = null;
 
@@ -290,13 +298,16 @@ namespace Uragirimono.BoothLibrary
                     Notify("구매 목록에서 상품을 찾지 못했습니다");
                     return;
                 }
-                Merge(found); merged = true;
+                string lastFull = FullFetchedAt;
+                int added = Merge(found); merged = true;
                 Data.fetchedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                Data.fullFetchedAt = newOnly ? lastFull : Data.fetchedAt;
                 Save();
                 await FetchInfo(ct);
                 Notify("폴더 연결 중…");
                 var report = BoothAutoCatalog.Run();
-                Notify("구매 {0}개 · 폴더 {1}개 자동 연결 · 확인 필요 {2}개", report.products, report.linked, report.pending);
+                if (newOnly) Notify("새 상품 {0}개 · 폴더 {1}개 자동 연결 · 확인 필요 {2}개", added, report.linked, report.pending);
+                else Notify("구매 {0}개 · 폴더 {1}개 자동 연결 · 확인 필요 {2}개", report.products, report.linked, report.pending);
             }
             catch (OperationCanceledException)
             {
@@ -359,13 +370,16 @@ namespace Uragirimono.BoothLibrary
             return false;
         }
 
-        /// <summary>로그인된 브라우저에서 구매 목록·선물 목록을 끝 쪽까지 읽는다.</summary>
-        public static async Task<List<PageItem>> ReadAll(BoothBrowser browser, CancellationToken ct, Action<int> progress)
+        /// <summary>로그인된 브라우저에서 구매 목록·선물 목록을 읽는다. newOnly 면 새 상품이 없는 쪽에서 멈춘다.</summary>
+        public static async Task<List<PageItem>> ReadAll(BoothBrowser browser, CancellationToken ct, Action<int> progress, bool newOnly = false)
         {
             var found = new List<PageItem>();
             var seen = new HashSet<string>();
             foreach (var path in new[] { "/library", "/library/gifts" })
             {
+                // 목록은 최근 것부터 나오므로, 한 쪽이 전부 아는 상품이면 그 뒤는 읽지 않는다.
+                bool gifts = path != "/library";
+                var known = newOnly ? new HashSet<string>(Data.items.Where(i => gifts || !i.gift).Select(i => i.itemId)) : null;
                 string prev = null;
                 for (int page = 1; page <= 400; page++)
                 {
@@ -401,6 +415,7 @@ namespace Uragirimono.BoothLibrary
                         found.Add(it);
                     }
                     if (progress != null) progress(found.Count);
+                    if (known != null && r.items.All(i => known.Contains(i.id))) break;
                     await Task.Delay(400, ct);
                 }
             }
@@ -484,9 +499,13 @@ namespace Uragirimono.BoothLibrary
   return out;
 }";
 
-        static void Merge(List<PageItem> found)
+        static int Merge(List<PageItem> found)
         {
-            int purchaseOrder = 0;
+            // 이번에 읽지 않은 옛 상품은 원래 순서대로 같은 목록(구매·선물) 뒤에 잇는다.
+            var read = new HashSet<string>(found.Select(p => p.id));
+            var rest = Data.items.Where(i => i.purchaseOrderKnown && !read.Contains(i.itemId)).OrderBy(i => i.purchaseOrder).ToList();
+            var fresh = new List<Item>();
+            int added = 0;
             foreach (var p in found)
             {
                 var item = Find(p.id);
@@ -494,7 +513,9 @@ namespace Uragirimono.BoothLibrary
                 {
                     item = new Item { itemId = p.id };
                     Data.items.Add(item);
+                    added++;
                 }
+                fresh.Add(item);
                 if (!item.infoFetched || string.IsNullOrEmpty(item.name))
                 {
                     if (!string.IsNullOrEmpty(p.name)) item.name = p.name;
@@ -503,10 +524,14 @@ namespace Uragirimono.BoothLibrary
                 }
                 if (!string.IsNullOrEmpty(p.thumb)) item.thumbUrl = p.thumb;
                 item.gift = p.gift;
-                item.purchaseOrder = purchaseOrder++; item.purchaseOrderKnown = true;
                 if (!string.IsNullOrEmpty(p.purchasedAt)) item.purchasedAt = p.purchasedAt;
                 BoothVersions.UpdateRemote(item, p, DateTime.UtcNow.ToString("o"));
             }
+            int order = 0;
+            foreach (bool gift in new[] { false, true })
+                foreach (var item in fresh.Concat(rest))
+                    if (item.gift == gift) { item.purchaseOrder = order++; item.purchaseOrderKnown = true; }
+            return added;
         }
 
         // 공개 상품 정보(분류·태그·썸네일)를 채운다. 비공개가 된 상품은 구매 목록에 있던 이름과 그림을 쓴다.
@@ -594,6 +619,7 @@ namespace Uragirimono.BoothLibrary
         {
             Data.items.Clear();
             Data.fetchedAt = "";
+            Data.fullFetchedAt = "";
             Save();
             try { if (Directory.Exists(ThumbDir)) Directory.Delete(ThumbDir, true); } catch { }
             ClearThumbCache();
