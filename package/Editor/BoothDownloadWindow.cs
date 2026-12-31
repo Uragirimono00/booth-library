@@ -31,11 +31,15 @@ namespace Uragirimono.BoothLibrary
             w.entryId = entry.id; w.headerAttempt = null; w.cached = null; w.options = null; w.archivePath = null; w.error = null;
             w.minSize = new Vector2(600, 400); w.EnsureHeader(); w.Show();
         }
-        public static void ShowCached(string id, BoothCachedDownload source)
+        public static void ShowCached(string id, BoothCachedDownload source) { ShowCached(id, source, true); }
+        public static void ShowCached(string id, BoothCachedDownload source, bool activate)
         {
-            var w = GetWindow<BoothDownloadWindow>(true, L.T("다운로드·임포트"));
+            var w = activate ? GetWindow<BoothDownloadWindow>(true, L.T("다운로드·임포트"))
+                : Resources.FindObjectsOfTypeAll<BoothDownloadWindow>().FirstOrDefault(window => window.entryId == id);
+            if (w == null) return;
             w.entryId = id; w.headerAttempt = null; w.cached = source; w.depth = 0; w.SetArchive(source.path);
-            w.minSize = new Vector2(600, 400); w.EnsureHeader(); w.Show();
+            w.minSize = new Vector2(600, 400); w.EnsureHeader();
+            if (activate) w.Show(); else w.Repaint();
         }
         void SetArchive(string path) { BoothPurchases.OnEditorContext(() => ReadArchive(path)); }
         async void ReadArchive(string path)

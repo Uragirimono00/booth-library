@@ -45,3 +45,7 @@ Click the version button or Booth Library updates in Settings. Updates validate 
 Package id: `io.github.uragirimono00.booth-library`. VCC migration preserves catalog records and shared purchases, login and downloads. Remote updates become available once the release repository is published.
 
 Extracted packages are reused from the shared cache. Browser-profile operations and purchase synchronization are protected against concurrent use by multiple projects.
+
+## Background downloads
+
+Downloads use a headless browser while the saved sign-in is valid. A visible browser opens only when interactive sign-in is required. Completion quietly updates the matching detail window if it is still open; closed windows stay closed and focus is preserved. Package selection and Unity import confirmation remain manual.

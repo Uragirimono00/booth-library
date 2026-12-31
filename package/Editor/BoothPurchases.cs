@@ -349,7 +349,7 @@ namespace Uragirimono.BoothLibrary
             }
         }
 
-        static bool IsLoggedInLanding(string href)
+        internal static bool IsLoggedInLanding(string href)
         {
             Uri u;
             if (!Uri.TryCreate(href, UriKind.Absolute, out u)) return false;

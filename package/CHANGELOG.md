@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Download owned files in a headless background browser while signed in.
+- Open a visible browser only when interactive sign-in is required.
+- Update existing download details without stealing focus or reopening closed windows.
+
 ## 0.1.0
 
 - Purchase catalog, thumbnails, shop links and folder matching.

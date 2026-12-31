@@ -313,6 +313,9 @@ VCC 패키지로 전환	VCCパッケージに移行	Convert to VCC package
 구매 날짜가 없는 상품은 BOOTH 구매 목록 순서를 따릅니다.	購入日時のない商品はBOOTH購入一覧の順序で表示します。	Items without purchase dates follow the BOOTH purchase list order.
 다른 Unity 프로젝트에서 이 브라우저를 사용 중입니다. 작업이 끝난 뒤 다시 시도하세요.	別のUnityプロジェクトがこのブラウザーを使用中です。完了後に再試行してください。	Another Unity project is using this browser. Try again when it finishes.
 다른 Unity 프로젝트에서 구매 목록을 동기화 중입니다.	別のUnityプロジェクトが購入一覧を同期中です。	Another Unity project is syncing purchases.
+백그라운드 다운로드 준비 중…	バックグラウンドダウンロードを準備中…	Preparing background download…
+다운로드하려면 브라우저에서 다시 로그인해 주세요.	ダウンロードするにはブラウザーで再度ログインしてください。	Sign in again in the browser to download.
+구매 목록의 로그인 상태를 확인하는 시간이 초과되었습니다.	購入一覧のログイン確認がタイムアウトしました。	Timed out checking the purchase library sign-in state.
 ";
     }
 }

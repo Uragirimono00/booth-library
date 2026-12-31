@@ -83,9 +83,16 @@ namespace Uragirimono.BoothLibrary
             try
             {
                 if (!Regex.IsMatch(selected.id ?? "", @"^\d{1,20}$") || !Regex.IsMatch(itemId ?? "", @"^\d{1,20}$")) throw new IOException(L.T("다운로드 파일 정보를 읽지 못했습니다."));
-                Notify("다운로드 브라우저 여는 중…");
-                activeBrowser = await BoothBrowser.Launch(BoothPurchases.LibraryUrl, false, null, cancellation.Token);
-                await BoothPurchases.WaitForLogin(activeBrowser, cancellation.Token, message => Notify("{0}", message));
+                Notify("백그라운드 다운로드 준비 중…");
+                activeBrowser = await BoothBrowser.Launch(BoothPurchases.LibraryUrl, true, null, cancellation.Token);
+                if (!await WaitForDownloadSession(activeBrowser, cancellation.Token))
+                {
+                    await activeBrowser.Close(); activeBrowser = null;
+                    cancellation.Token.ThrowIfCancellationRequested();
+                    Notify("다운로드하려면 브라우저에서 다시 로그인해 주세요.");
+                    activeBrowser = await BoothBrowser.Launch(BoothPurchases.LibraryUrl, false, null, cancellation.Token);
+                    await BoothPurchases.WaitForLogin(activeBrowser, cancellation.Token, message => Notify("{0}", message));
+                }
                 string folder = Path.Combine(CacheDir, itemId, selected.id, Guid.NewGuid().ToString("N"));
                 Notify("다운로드 중… {0}", selected.name);
                 var downloaded = await activeBrowser.DownloadFile("https://booth.pm/downloadables/" + selected.id, folder, (received, total) =>
@@ -108,7 +115,7 @@ namespace Uragirimono.BoothLibrary
                 File.WriteAllText(Path.Combine(folder, "download.json"), JsonUtility.ToJson(cached, true));
                 Progress = 1;
                 Notify("다운로드 완료 · 임포트할 패키지를 선택하세요.");
-                BoothDownloadWindow.ShowCached(entryId, cached);
+                BoothDownloadWindow.ShowCached(entryId, cached, false);
             }
             catch (OperationCanceledException) { Notify("취소됨"); }
             catch (Exception ex) { Notify("다운로드 실패: {0}", ex.Message); }
@@ -119,6 +126,43 @@ namespace Uragirimono.BoothLibrary
                 cancellation.Dispose(); cancellation = null;
                 if (Changed != null) Changed();
             }
+        }
+
+        internal static int DownloadSessionState(string url, string ready)
+        {
+            Uri uri;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Scheme != "https") return 0;
+            if (uri.Host.Equals("accounts.booth.pm", StringComparison.OrdinalIgnoreCase))
+            {
+                if ((uri.AbsolutePath == "/library" || uri.AbsolutePath.StartsWith("/library/", StringComparison.Ordinal)) && ready != "loading") return 1;
+                if (uri.AbsolutePath.StartsWith("/users", StringComparison.Ordinal) || uri.AbsolutePath.Contains("sign_in")) return 2;
+            }
+            if (uri.Host.Equals("booth.pm", StringComparison.OrdinalIgnoreCase) && (uri.AbsolutePath.StartsWith("/users", StringComparison.Ordinal) || uri.AbsolutePath.Contains("sign_in"))) return 2;
+            if (uri.Host.Equals("pixiv.net", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".pixiv.net", StringComparison.OrdinalIgnoreCase)) return 2;
+            return 0;
+        }
+
+        internal static async Task<bool> WaitForDownloadSession(BoothBrowser browser, CancellationToken token, int timeoutMs = 35000)
+        {
+            var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+            var lastNavigation = DateTime.MinValue;
+            while (DateTime.UtcNow < deadline)
+            {
+                token.ThrowIfCancellationRequested();
+                string url = await browser.Eval("String(location.href)");
+                string ready = await browser.Eval("String(document.readyState)");
+                int state = DownloadSessionState(url, ready);
+                if (state == 1) return true;
+                if (state == 2) return false;
+                if (ready != "loading" && BoothPurchases.IsLoggedInLanding(url ?? "") && (DateTime.UtcNow - lastNavigation).TotalSeconds > 5)
+                {
+                    lastNavigation = DateTime.UtcNow;
+                    await browser.Navigate(BoothPurchases.LibraryUrl);
+                }
+                await Task.Delay(250, token);
+            }
+            token.ThrowIfCancellationRequested();
+            throw new TimeoutException(L.T("구매 목록의 로그인 상태를 확인하는 시간이 초과되었습니다."));
         }
 
         public static string SafeName(string name)
