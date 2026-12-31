@@ -1,5 +1,7 @@
 # Booth Library
 
+<p align="center"><img src="docs/images/thumbnail-1.png" width="49%" alt="Booth Library"> <img src="docs/images/thumbnail-2.png" width="49%" alt="Booth Library"></p>
+
 BOOTH에서 구매한 상품을 썸네일과 제작자 이름으로 찾고, Unity 프로젝트의 폴더·설치 버전·업데이트를 관리하는 에디터 도구입니다.
 
 ## 바로 설치
