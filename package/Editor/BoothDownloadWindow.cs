@@ -125,8 +125,7 @@ namespace Uragirimono.BoothLibrary
                     }
                     else
                     {
-                        GUILayout.Label(L.T("압축 파일 안에서 임포트할 패키지를 선택하세요."), EditorStyles.wordWrappedLabel);
-                        if (options.Count == 0) EditorGUILayout.HelpBox(L.T("압축 파일 안에 Unity 패키지가 없습니다. 다운로드 폴더에서 파일을 확인하세요."), MessageType.Info);
+                        if (options.Count == 0) EditorGUILayout.HelpBox(L.T("압축 파일 안에 Unity 패키지가 없습니다."), MessageType.Info);
                         foreach (var option in options)
                             using (new GUILayout.HorizontalScope(EditorStyles.helpBox))
                             {
@@ -142,7 +141,7 @@ namespace Uragirimono.BoothLibrary
                 GUILayout.Label(L.T("판매 파일"), EditorStyles.boldLabel);
                 if (item == null || item.downloads == null || item.downloads.Count == 0)
                 {
-                    GUILayout.Label(L.T("판매 파일 목록을 먼저 불러오세요."), EditorStyles.wordWrappedLabel);
+                    GUILayout.Label(L.T("판매 파일 목록 없음"), EditorStyles.wordWrappedLabel);
                     if (GUILayout.Button(L.T("구매 목록 불러오기"))) BoothPurchases.Sync();
                 }
                 else foreach (var file in item.downloads.OrderBy(f => BoothVersions.PackageFamily(f.name)).ThenByDescending(f => BoothVersions.VersionOf(f.name), Comparer<string>.Create(BoothVersions.Compare)))

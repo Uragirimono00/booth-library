@@ -114,7 +114,7 @@ namespace Uragirimono.BoothLibrary
                 await Task.Run(() => ValidateContainer(target));
                 File.WriteAllText(Path.Combine(folder, "download.json"), JsonUtility.ToJson(cached, true));
                 Progress = 1;
-                Notify("다운로드 완료 · 임포트할 패키지를 선택하세요.");
+                Notify("다운로드 완료");
                 BoothDownloadWindow.ShowCached(entryId, cached, false);
             }
             catch (OperationCanceledException) { Notify("취소됨"); }

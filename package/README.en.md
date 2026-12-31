@@ -8,7 +8,7 @@ Choose 한국어, 日本語, or English under the settings gear's Language menu.
 
 ## Imports and updates
 
-Imported means a linked project folder exists. Import not confirmed means no folder or import record is linked; it does not prove the item was never imported.
+Imported means a linked project folder exists. Not linked means no folder or import record is linked; it does not prove the item was never imported.
 
 Future successful imports record package name, version, and time when the product can be identified. Avatar variants are tracked separately. Existing folders are scanned for version evidence; registration requires your confirmation. Use Version & updates to record a known installed version and package name.
 
@@ -22,7 +22,7 @@ Add Booth Library through VCC in each project. For local distribution, register 
 
 ## Register an existing installation
 
-Find existing folder versions reads package manifests, VERSION files, README/changelog headings, version constants, and versioned product asset names. Review the evidence under Register version; conflicting values and dependency versions are not automatically registered. Choosing a seller comparison file never changes the installed-version input. Registered older versions are marked Outdated. You choose whether to view update files or import a package. Scanning and purchase synchronization do not upgrade product files. The Tools menu is always named Booth Library.
+Find existing folder versions reads package manifests, VERSION files, README/changelog headings, version constants, and versioned product asset names. Review the evidence under Register version…; conflicting values and dependency versions are not automatically registered. Choosing "File I use" never changes the installed-version input. Registered older versions are marked Outdated. You choose whether to view update files or import a package. Scanning and purchase synchronization do not upgrade product files. The Tools menu is always named Booth Library.
 
 ## Download and import seller files
 

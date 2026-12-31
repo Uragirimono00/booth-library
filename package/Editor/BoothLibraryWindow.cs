@@ -411,7 +411,7 @@ namespace Uragirimono.BoothLibrary
             var line = GUILayoutUtility.GetRect(0, 1, GUILayout.ExpandWidth(true));
             EditorGUI.DrawRect(new Rect(line.x + 10, line.y, line.width - 20, 1), S.Line);
             GUILayout.Space(8);
-            SideItem(L.T("등록 안 한 폴더"), _rows.Count, KUnreg);
+            SideItem(L.T("연결 안 된 폴더"), _rows.Count, KUnreg);
             GUILayout.EndScrollView();
             EditorGUILayout.EndVertical();
         }
@@ -629,7 +629,7 @@ namespace Uragirimono.BoothLibrary
                 if (GUI.Button(new Rect(bx, r.y + 14, btnW, 24), ActionIcon("다운로드·임포트", "Prefab Icon"))) BoothDownloadWindow.Open(e);
             }
             if (GUI.Button(new Rect(bx, r.y + 44, btnW, 24), ActionIcon("편집", "editicon.sml"))) BoothEntryEditWindow.OpenEdit(e);
-            if (GUI.Button(new Rect(bx, r.y + 74, btnW, 24), ActionIcon(string.IsNullOrEmpty(e.installedVersion) ? "버전 등록하기" : "버전·업데이트", "Refresh"))) BoothVersionWindow.Open(e);
+            if (GUI.Button(new Rect(bx, r.y + 74, btnW, 24), ActionIcon(string.IsNullOrEmpty(e.installedVersion) ? "버전 등록…" : "버전·업데이트", "Refresh"))) BoothVersionWindow.Open(e);
         }
 
         void DrawUnregistered()
@@ -698,8 +698,10 @@ namespace Uragirimono.BoothLibrary
                 }
                 if (_sureCount > 0)
                 {
-                    x -= 144;
-                    if (GUI.Button(new Rect(x, r.y + 6, 136, 20), L.F("확실한 {0}개 연결", _sureCount))) LinkAllSure();
+                    var sure = new GUIContent(L.F("일치하는 폴더 {0}개 연결", _sureCount));
+                    float sureW = Mathf.Max(136, GUI.skin.button.CalcSize(sure).x + 8);
+                    x -= sureW + 8;
+                    if (GUI.Button(new Rect(x, r.y + 6, sureW, 20), sure)) LinkAllSure();
                 }
             }
             GUI.Label(new Rect(r.x + 12, r.y, Mathf.Max(0, x - r.x - 20), r.height), text, failed ? S.error : S.sub);
@@ -848,7 +850,7 @@ namespace Uragirimono.BoothLibrary
             m.AddItem(new GUIContent(L.T("편집…")), false, () => BoothEntryEditWindow.OpenEdit(e));
             m.AddItem(new GUIContent(L.T("다운로드·임포트")), false, () => BoothDownloadWindow.Open(e));
             m.AddItem(new GUIContent(L.T("버전·업데이트")), false, () => BoothVersionWindow.Open(e));
-            if (string.IsNullOrEmpty(e.installedVersion)) m.AddItem(new GUIContent(L.T("버전 등록하기")), false, () => BoothVersionWindow.Open(e));
+            if (string.IsNullOrEmpty(e.installedVersion)) m.AddItem(new GUIContent(L.T("버전 등록…")), false, () => BoothVersionWindow.Open(e));
             m.AddSeparator("");
             m.AddItem(new GUIContent(L.T("목록에서 빼기")), false, () =>
             {

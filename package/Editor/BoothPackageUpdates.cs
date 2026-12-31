@@ -98,7 +98,7 @@ namespace Uragirimono.BoothLibrary
             {
                 try
                 {
-                    if (request.result != UnityWebRequest.Result.Success) throw new IOException(request.responseCode == 404 ? L.T("배포된 업데이트 목록이 없습니다. 저장소 게시 후 다시 확인하세요.") : request.error);
+                    if (request.result != UnityWebRequest.Result.Success) throw new IOException(request.responseCode == 404 ? L.T("업데이트 목록을 찾지 못했습니다.") : request.error);
                     done.SetResult(request.downloadHandler.text);
                 }
                 catch (Exception ex) { done.SetException(ex); }

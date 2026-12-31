@@ -41,7 +41,6 @@ namespace Uragirimono.BoothLibrary
             Location(L.T("이 프로젝트의 기록"), BoothLibraryDB.RootDir);
             GUILayout.Label(L.T("분류 · 폴더 연결 · 설치 버전 · 사용자 지정 썸네일"), EditorStyles.wordWrappedLabel);
             GUILayout.Space(14);
-            EditorGUILayout.HelpBox(L.T("Unity에 임포트한 에셋과 Library는 프로젝트별로 보관됩니다."), MessageType.None);
             using (new GUILayout.HorizontalScope())
             {
                 if (GUILayout.Button(L.T("중복 썸네일 정리")))

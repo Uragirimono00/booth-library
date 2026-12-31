@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Close the version window and confirm in the library window after a version is registered.
+- Show a progress bar while looking for versions in a large folder.
+- Shorten labels and drop explanatory text in the version, download and storage windows.
+
 ## 0.1.2
 
 - Read the purchase library in a headless background browser while signed in.

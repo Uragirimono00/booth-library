@@ -163,17 +163,17 @@ namespace Uragirimono.BoothLibrary
                 }
             }
             if (status.newerVersion) status.text = L.F("구버전 {0} → {1}", status.installed, status.available);
-            else if (status.filesChanged) status.text = L.T("판매 파일 변경");
+            else if (status.filesChanged) status.text = L.T("판매 파일 바뀜");
             else if (status.missing) status.text = L.T("폴더 없음");
-            else if (!status.imported) status.text = L.T("임포트 미확인");
+            else if (!status.imported) status.text = L.T("폴더 미연결");
             else if (status.installed.Length == 0)
             {
-                if (entry.localVersionConflict) status.text = L.T("버전 정보 충돌 · 등록 필요");
-                else if (!string.IsNullOrEmpty(entry.detectedVersion)) status.text = L.F("감지 {0} · 등록 필요", entry.detectedVersion);
-                else status.text = L.T("임포트됨 · 버전 미등록");
+                if (entry.localVersionConflict) status.text = L.T("버전 확인 필요");
+                else if (!string.IsNullOrEmpty(entry.detectedVersion)) status.text = L.F("v{0} 감지 · 미등록", entry.detectedVersion);
+                else status.text = L.T("임포트됨");
             }
-            else if (string.IsNullOrEmpty(status.available)) status.text = L.F("설치 {0} · 비교 미확인", status.installed);
-            else status.text = L.F("설치 {0} · 같은 버전", status.installed);
+            else if (string.IsNullOrEmpty(status.available)) status.text = L.F("설치 {0}", status.installed);
+            else status.text = L.F("설치 {0} · 최신", status.installed);
             return status;
         }
 

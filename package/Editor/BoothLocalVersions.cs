@@ -55,7 +55,33 @@ namespace Uragirimono.BoothLibrary
             return report;
         }
 
-        public static bool Scan(BoothEntry entry, bool force = false, bool save = true)
+        static System.Diagnostics.Stopwatch progressClock;
+        static double progressShown;
+        static bool progressVisible;
+
+        // 잠깐 걸리는 폴더는 그냥 지나가고, 오래 걸릴 때만 진행 막대를 띄운다.
+        static void Tick(string info, float fraction)
+        {
+            if (progressClock == null) return;
+            double now = progressClock.Elapsed.TotalSeconds;
+            if (now < 0.25 || now - progressShown < 0.05) return;
+            progressShown = now; progressVisible = true;
+            EditorUtility.DisplayProgressBar(L.T("버전 정보 찾는 중…"), info ?? "", Mathf.Clamp01(fraction));
+        }
+
+        public static bool Scan(BoothEntry entry, bool force = false, bool save = true, bool progress = false)
+        {
+            if (!progress) return ScanCore(entry, force, save);
+            progressClock = System.Diagnostics.Stopwatch.StartNew(); progressShown = 0; progressVisible = false;
+            try { return ScanCore(entry, force, save); }
+            finally
+            {
+                progressClock = null;
+                if (progressVisible) EditorUtility.ClearProgressBar();
+            }
+        }
+
+        static bool ScanCore(BoothEntry entry, bool force, bool save)
         {
             var roots = BoothLibraryDB.ExistingFolders(entry);
             if (roots.Count == 0) return false;
@@ -111,6 +137,7 @@ namespace Uragirimono.BoothLibrary
                 while (queue.Count > 0 && visited < 6000)
                 {
                     var current = queue.Dequeue();
+                    Tick(current.Item1, 0.3f * visited / 6000f);
                     try
                     {
                         foreach (var file in Directory.EnumerateFiles(current.Item1).OrderBy(f => f, StringComparer.Ordinal))
@@ -151,8 +178,10 @@ namespace Uragirimono.BoothLibrary
             if (aliases != null) identities.AddRange(aliases.Select(BoothMatcher.Norm).Where(s => s.Length >= 4));
             foreach (var root in roots) AddName(result, root, "folder", 0.62f, identities, true);
             long bytesRead = 0;
+            int index = 0;
             foreach (var path in paths)
             {
+                Tick(path, 0.3f + 0.7f * index++ / Math.Max(1, paths.Count));
                 var name = Path.GetFileNameWithoutExtension(path);
                 var ext = Path.GetExtension(path).ToLowerInvariant();
                 if (ext == ".prefab" || ext == ".unitypackage") { AddName(result, path, "asset", ext == ".unitypackage" ? 0.97f : 0.82f, identities, false); continue; }
